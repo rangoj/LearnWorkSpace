@@ -1,0 +1,2 @@
+import {identity,readWorkspace,listDocuments,errorResponse} from '../../../lib/store';
+export async function GET(){try{const u=await identity();return Response.json({exportedAt:new Date().toISOString(),...(await readWorkspace(u.userId)),documents:await listDocuments(u.userId,true)},{headers:{'Content-Disposition':'attachment; filename="learning-studio-export.json"','Cache-Control':'no-store'}});}catch(e){return errorResponse(e);}}

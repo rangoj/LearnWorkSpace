@@ -1,0 +1,3 @@
+import {identity,readWorkspace,database,errorResponse,checkMutation} from '../../../lib/store';
+import {reminderSummary,reminderId} from '../../../lib/reminders';
+export async function POST(request:Request){try{await checkMutation(request);const u=await identity();const w=await readWorkspace(u.userId);const now=Date.now();const date=new Date(now+8*3600000).toISOString().slice(0,10);const body=reminderSummary(w.state,now);if(body)await database().prepare('INSERT OR IGNORE INTO notifications(id,owner,date,body,status,created_at) VALUES(?,?,?,?,?,?)').bind(reminderId(u.userId,date),u.userId,date,body,'站内已生成',new Date().toISOString()).run();return Response.json({body,channel:'站内'});}catch(e){return errorResponse(e);}}
