@@ -43,7 +43,7 @@
 **Files:** app/api/reminders/route.ts, lib/reminders.ts, tests, README.md
 - [x] Test reminder deduplication/configuration and run full domain, type and build checks.
 - [x] Review full implementation, fix material issues.
-- [ ] Sync source, package, publish private Site, verify deployment and handoff URL with configuration limits.
+- [x] Sync source, package, publish private Site, verify deployment and handoff URL with configuration limits.
 
 ## Execution ruling
 User approved PRD and explicitly asked to build. Proceed inline with reversible implementation and private publication authorized by Sites workflow; no additional permission round. Provider credentials and email destination remain user configuration, never guessed.
@@ -54,3 +54,6 @@ User approved PRD and explicitly asked to build. Proceed inline with reversible 
 - 11 local API assertions pass including real PDF extraction and exact R2 roundtrip.
 - Independent review found no Critical; one upload/delete race fixed with atomic final insertcondition and delete ordering, then reviewer rechecked.
 - Desktop and phone layout inspected; browser source-page navigation verified.
+
+- Final boundary regression: framework multipart default1MiB blocked18MBPDF before API routing. Configured26MB framework envelope with25MB endpoint limit;158-page18MBPDF extraction, original roundtrip and deletion checks pass. Persistent local regression: tests/api_upload_smoke.py.
+- Private deployment and linked daily08:00Asia/Shanghai schedule verified; first scheduled occurrence2026-12-02, not yet executed.
