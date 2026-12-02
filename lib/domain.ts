@@ -5,7 +5,7 @@ export type Evidence={id:string;courseId:string;topic:string;text:string;kind:st
 export type Note={id:string;courseId:string;title:string;text:string;kind:string;createdAt:string;sources?:Source[]};
 export type Source={documentId?:string;title:string;page?:number;text?:string;url?:string};
 export type Document={id:string;courseId:string;title:string;pages:{page:number;text:string}[];createdAt?:string;hasOriginal?:boolean;mime?:string;indexed?:boolean;warning?:string};
-export type Workspace={courses:Course[];sessions:Session[];tasks:Task[];notes:Note[];evidence:Evidence[];settings:{budget:number;startHour:number;endHour:number;days:number[];timezone:string;reminders:boolean;dailyHour:number;monthlyRequests:number};planWeek?:string;planStale?:boolean;weeklyFocus?:Record<string,{courseIds:string[];goal:string}>};
+export type Workspace={chats?:Record<string,{role:"user"|"assistant";text:string;sources?:Source[];mode?:string}[]>;courses:Course[];sessions:Session[];tasks:Task[];notes:Note[];evidence:Evidence[];settings:{budget:number;startHour:number;endHour:number;days:number[];timezone:string;reminders:boolean;dailyHour:number;monthlyRequests:number};planWeek?:string;planStale?:boolean;weeklyFocus?:Record<string,{courseIds:string[];goal:string}>};
 export const uid=()=>crypto.randomUUID();
 export function createWorkspace():Workspace{return {courses:[],sessions:[],tasks:[],notes:[],evidence:[],settings:{budget:30,startHour:19,endHour:22,days:[0,1,2,3,4,5,6],timezone:'Asia/Shanghai',reminders:true,dailyHour:8,monthlyRequests:100}};}
 export function validateWorkspace(value:unknown):asserts value is Workspace{
