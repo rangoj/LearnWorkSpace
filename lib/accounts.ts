@@ -2,7 +2,7 @@ import {env} from 'cloudflare:workers';
 import {cookies} from 'next/headers';
 import {getChatGPTUser} from '../app/chatgpt-auth';
 
-export const sessionCookie='__Host-learning-session';
+export const sessionCookie='learning-session';
 const db=()=>env.DB!;
 const encode=(bytes:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const digest=async(value:string)=>encode(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
