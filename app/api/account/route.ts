@@ -5,7 +5,7 @@ export async function POST(request:Request){
   try{
     await checkMutation(request);
     const {action,username,password}=await request.json() as Record<string,string>;
-    const cookie=(value:string,age:number)=>Response.json({ok:true},{headers:{'Cache-Control':'no-store','Set-Cookie':sessionCookie+'='+value+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age}});
+    const cookie=(value:string,age:number)=>Response.json({ok:true},{headers:{'Cache-Control':'no-store','Set-Cookie':sessionCookie+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+age}});
     if(action==='logout'){await revokeSession();return cookie('',0);}
     if(!['login','register','bind'].includes(action)||typeof username!=='string'||typeof password!=='string')throw new AppError('请输入账号和密码');
     const login=username.trim().toLowerCase();
