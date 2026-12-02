@@ -26,7 +26,13 @@ export async function bindingOwner(){
   return row?old.userId:null;
 }
 export async function registrationOpen(){
-  return !!await db().prepare('SELECT 1 FROM accounts WHERE legacy=1 LIMIT 1').first();
+  // A fresh installation has no legacy workspace to bind. New password
+  // accounts own independent workspaces and must not close registration.
+  const row=await db().prepare(`SELECT
+    EXISTS(SELECT 1 FROM accounts WHERE legacy=1)
+    OR NOT EXISTS(SELECT 1 FROM workspaces w WHERE NOT EXISTS
+      (SELECT 1 FROM accounts a WHERE a.owner=w.owner)) AS open`).first<{open:number}>();
+  return row?.open===1;
 }
 export async function allowedAttempt(ip:string){
   const now=Date.now(), until=now+600000;
