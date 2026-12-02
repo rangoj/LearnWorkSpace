@@ -4,8 +4,8 @@ export async function PUT(request:Request){
   try{
     await checkMutation(request);
     const user=await identity();
-    const {model,key}=await request.json() as {model:string,key:string};
-    await saveModel(user.userId,model,key);
-    return Response.json({model});
+    const {key}=await request.json() as {model:string,key:string};
+    await saveModel(user.userId,key);
+    return Response.json({model:'deepseek'});
   }catch(error){return errorResponse(error);}
 }

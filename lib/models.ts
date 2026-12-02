@@ -1,19 +1,8 @@
-export const models = [
-  {id:'gpt-4.1-mini', label:'OpenAI · GPT-4.1 mini'},
-  {id:'gpt-4.1', label:'OpenAI · GPT-4.1'},
-  {id:'qwen-plus', label:'通义千问 · Qwen Plus（中国内地）'},
-  {id:'deepseek-flash', label:'DeepSeek · Flash'},
-  {id:'deepseek-v4-pro', label:'DeepSeek · V4 Pro'},
-] as const;
+const complexTasks = /多步推导|逐步证明|综合分析|案例分析|比较.{1,30}(优劣|权衡)|设计.{0,20}(方案|实验)|case study|trade-?offs|derive step by step/i;
 
-export function chatEndpoint(model:string){
-  switch(model){
-    case 'deepseek-flash':
-    case 'deepseek-v4-pro':
-      return 'https://api.deepseek.com/chat/completions';
-    case 'qwen-plus':
-      return 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions';
-    default:
-      return null;
+export function selectCoachModel(mode:string, question:string){
+  if (['知识地图','实践','反馈','周回顾'].includes(mode) || complexTasks.test(question)) {
+    return 'deepseek-v4-pro';
   }
+  return 'deepseek-flash';
 }
