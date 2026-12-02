@@ -1,5 +1,5 @@
 import {database,AppError,checkMutation,errorResponse} from '../../../lib/store';
-import {accountTables,allowedAttempt,bindingOwner,registrationOpen,issueSession,revokeSession,verifier,sessionCookie} from '../../../lib/accounts';
+import {accountTables,allowedAttempt,bindingOwner,issueSession,revokeSession,verifier,sessionCookie} from '../../../lib/accounts';
 
 export async function POST(request:Request){
   try{
@@ -24,7 +24,6 @@ export async function POST(request:Request){
         if(!legacy)throw new AppError('无法绑定此学习空间',403);
         owner=legacy;
       }else{
-        if(!await registrationOpen())throw new AppError('原学习空间尚未完成绑定',403);
         owner='account-'+crypto.randomUUID();
       }
       const salt=crypto.randomUUID();
