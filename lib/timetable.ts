@@ -1,3 +1,4 @@
+import {uid} from './domain.ts';
 import type {Session} from './domain';
 export type TimetableRow={id:string;title:string;start:string;end:string;raw:string;courseId?:string};
 const months=['january','february','march','april','may','june','july','august','september','october','november','december'];
@@ -23,7 +24,7 @@ export function parseTimetable(text:string,year?:number,order:DateOrder='auto'):
   if(!date)continue;const t=times[0];const hour=(h:string,meridian?:string)=>meridian?Number(h)%12+(meridian.toLowerCase()==='pm'?12:0):Number(h);const h1=hour(t[1],t[3]),h2=hour(t[4],t[6]),min1=+t[2],min2=+t[5];
   if(h1>23||h2>23||min1>59||min2>59||h2*60+min2<=h1*60+min1){invalid++;continue;}
   const title=clean.replace(t[0],' ').replace(/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b/gi,'').replace(/星期[一二三四五六日天]|周[一二三四五六日天]/g,'').replace(/[|\t]+/g,' ').replace(/\s+/g,' ').trim()||previousTitle||'待填写课次主题';
-  const start=`${date}T${String(h1).padStart(2,'0')}:${t[2]}`,end=`${date}T${String(h2).padStart(2,'0')}:${t[5]}`;const key=title+'|'+start+'|'+end;if(seen.has(key))continue;seen.add(key);rows.push({id:crypto.randomUUID(),title,start,end,raw:line});
+  const start=`${date}T${String(h1).padStart(2,'0')}:${t[2]}`,end=`${date}T${String(h2).padStart(2,'0')}:${t[5]}`;const key=title+'|'+start+'|'+end;if(seen.has(key))continue;seen.add(key);rows.push({id:uid(),title,start,end,raw:line});
  }
  if(missingOrder)warnings.push('存在日/月与月/日歧义，请选择日期顺序后重新识别，未自动猜测。');
  if(missingYear)warnings.push('部分日期没有年份，请填写课表年份后重新识别。');if(invalid)warnings.push(`${invalid}处日期或时间无效，未自动加入。`);if(ambiguous)warnings.push(`${ambiguous}行包含多组时间，需手动拆分确认。`);

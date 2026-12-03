@@ -1,3 +1,4 @@
+import schema from '../drizzle/0000_chunky_ender_wiggin.sql?raw';
 import {env} from 'cloudflare:workers';
 import {cookies} from 'next/headers';
 import {getChatGPTUser} from '../app/chatgpt-auth';
@@ -8,6 +9,7 @@ const encode=(bytes:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(byt
 const digest=async(value:string)=>encode(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value)));
 export async function accountTables(){
   await db().batch([
+    ...schema.split("--> statement-breakpoint").filter(s=>s.trim()).map(s=>db().prepare(s.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS "))),
     db().prepare('CREATE TABLE IF NOT EXISTS accounts(owner TEXT PRIMARY KEY, login TEXT UNIQUE NOT NULL,salt TEXT NOT NULL, verifier TEXT NOT NULL, legacy INTEGER NOT NULL)'),
     db().prepare('CREATE TABLE IF NOT EXISTS account_sessions(token TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL)'),
     db().prepare('CREATE TABLE IF NOT EXISTS auth_limits(bucket TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires INTEGER NOT NULL)')

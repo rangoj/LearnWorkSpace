@@ -6,7 +6,15 @@ export type Note={id:string;courseId:string;title:string;text:string;kind:string
 export type Source={documentId?:string;title:string;page?:number;text?:string;url?:string};
 export type Document={id:string;courseId:string;title:string;pages:{page:number;text:string}[];createdAt?:string;hasOriginal?:boolean;mime?:string;indexed?:boolean;warning?:string};
 export type Workspace={chats?:Record<string,{role:"user"|"assistant";text:string;sources?:Source[];mode?:string}[]>;courses:Course[];sessions:Session[];tasks:Task[];notes:Note[];evidence:Evidence[];settings:{budget:number;startHour:number;endHour:number;days:number[];timezone:string;reminders:boolean;dailyHour:number;monthlyRequests:number};planWeek?:string;planStale?:boolean;weeklyFocus?:Record<string,{courseIds:string[];goal:string}>};
-export const uid=()=>crypto.randomUUID();
+export function uid():string{
+  if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+  // Public HTTP origins still provide cryptographically random bytes.
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;
+  bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
 export function createWorkspace():Workspace{return {courses:[],sessions:[],tasks:[],notes:[],evidence:[],settings:{budget:30,startHour:19,endHour:22,days:[0,1,2,3,4,5,6],timezone:'Asia/Shanghai',reminders:true,dailyHour:8,monthlyRequests:100}};}
 export function validateWorkspace(value:unknown):asserts value is Workspace{
  const s=value as Workspace;if(!s||!['courses','sessions','tasks','notes','evidence'].every(k=>Array.isArray((s as any)[k])))throw Error('学习空间数据格式不正确');
